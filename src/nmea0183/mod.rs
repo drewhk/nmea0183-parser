@@ -226,13 +226,13 @@ impl Nmea0183ParserBuilder {
             let (_, cc) = checksum_crlf(self.checksum_mode, self.line_ending_mode).parse(cc)?;
             let (data, calc_cc) = checksum(data);
 
-            if let Some(cc) = cc
-                && cc != calc_cc
-            {
-                return Err(nom::Err::Error(Error::ChecksumMismatch {
-                    expected: calc_cc,
-                    found: cc,
-                }));
+            if let Some(cc) = cc {
+                if cc != calc_cc {
+                    return Err(nom::Err::Error(Error::ChecksumMismatch {
+                        expected: calc_cc,
+                        found: cc,
+                    }));
+                }
             }
 
             content_parser.parse(data)
